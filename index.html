@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grão & Aroma | Cafeteria Artesanal</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Cabeçalho -->
+    <header class="navbar">
+        <div class="logo">☕ Grão & Aroma</div>
+        <nav class="nav-links">
+            <a href="#inicio">Início</a>
+            <a href="#cardapio">Cardápio</a>
+            <a href="#sobre">Sobre</a>
+        </nav>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="icon-btn" title="Alternar Tema">🌙</button>
+            <button id="cart-toggle" class="cart-btn">
+                🛒 Carrinho (<span id="cart-count">0</span>)
+            </button>
+        </div>
+    </header>
+
+    <!-- Seção Principal (Hero) -->
+    <section id="inicio" class="hero">
+        <div class="hero-content">
+            <span class="badge">Torra Fresca Diária</span>
+            <h1>O café perfeito para despertar suas melhores ideias.</h1>
+            <p>Grãos 100% arábica selecionados de pequenas fazendas, preparados com precisão artesanal.</p>
+            <a href="#cardapio" class="btn-primary">Explorar Cardápio</a>
+        </div>
+    </section>
+
+    <!-- Cardápio -->
+    <section id="cardapio" class="menu-section">
+        <div class="section-header">
+            <h2>Nosso Cardápio</h2>
+            <p>Escolha seus favoritos e adicione ao pedido</p>
+        </div>
+        
+        <div class="menu-grid" id="menu-container">
+            <!-- Os produtos serão inseridos aqui via JavaScript -->
+        </div>
+    </section>
+
+    <!-- Sobre -->
+    <section id="sobre" class="about-section">
+        <div class="about-card">
+            <h2>Do grão à sua xícara</h2>
+            <p>Trabalhamos diretamente com produtores locais para garantir comércio justo e perfis sensoriais únicos — notas de chocolate amargo, caramelo e frutas cítricas em cada extração.</p>
+        </div>
+    </section>
+
+    <!-- Rodapé -->
+    <footer>
+        <p>© 2026 Grão & Aroma Cafeteria. Todos os direitos reservados.</p>
+    </footer>
+
+    <!-- Carrinho Lateral (Drawer) -->
+    <div id="cart-overlay" class="cart-overlay"></div>
+    <aside id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3>Seu Pedido</h3>
+            <button id="close-cart" class="icon-btn">✕</button>
+        </div>
+        <div id="cart-items" class="cart-items">
+            <!-- Itens do carrinho via JS -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <strong id="cart-total-price">R$ 0,00</strong>
+            </div>
+            <button id="checkout-btn" class="btn-primary full-width">Finalizar Pedido</button>
+        </div>
+    </aside>
+
+    <!-- Notificação Toast -->
+    <div id="toast" class="toast">Item adicionado ao carrinho!</div>
+
+    <!-- JavaScript Integrado -->
+    <script>
+        // 1. Dados dos Produtos
+        const products = [
+            {
+                id: 1,
+                name: "Espresso Clássico",
+                desc: "Extração intensa, crema aveludada e notas de cacau.",
+                price: 8.50,
+                img: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 2,
+                name: "Cappuccino Italiano",
+                desc: "Espresso duplo com leite vaporizado cremoso e toque de canela.",
+                price: 14.00,
+                img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 3,
+                name: "Iced Caramel Latte",
+                desc: "Café gelado, leite fresco, gelo e calda artesanal de caramelo salgado.",
+                price: 16.50,
+                img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 4,
+                name: "V60 Coado Especial",
+                desc: "Filtrado na hora, acidez brilhante com notas florais e mel.",
+                price: 13.00,
+                img: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 5,
+                name: "Mocha Belga",
+                desc: "Espresso, ganache de chocolate 70% e espuma de leite.",
+                price: 17.00,
+                img: "https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 6,
+                name: "Croissant Folhado",
+                desc: "Massa francesa amanteigada assada na manhã, crocante por fora.",
+                price: 12.50,
+                img: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80"
+            }
+        ];
+
+        // 2. Estado do Carrinho
+        let cart = JSON.parse(localStorage.getItem('cafeCart')) || [];
+
+        // 3. Elementos do DOM
+        const menuContainer = document.getElementById('menu-container');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartCountEl = document.getElementById('cart-count');
+        const cartTotalEl = document.getElementById('cart-total-price');
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const cartOverlay = document.getElementById('cart-overlay');
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const toastEl = document.getElementById('toast');
+
+        // 4. Formatar Moeda (BRL)
+        const formatPrice = (value) => {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        };
+
+        // 5. Renderizar Cardápio
+        function renderMenu() {
+            menuContainer.innerHTML = products.map(product => `
+                <article class="product-card">
+                    <img src="${product.img}" alt="${product.name}" loading="lazy">
+                    <div class="product-info">
+                        <h3>${product.name}</h3>
+                        <p>${product.desc}</p>
+                        <div class="product-bottom">
+                            <span class="price">${formatPrice(product.price)}</span>
+                            <button class="add-btn" onclick="addToCart(${product.id})">+ Adicionar</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // 6. Funções do Carrinho
+        function addToCart(id) {
+            const existingItem = cart.find(item => item.id === id);
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                const product = products.find(p => p.id === id);
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCart();
+            showToast();
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== id);
+            }
+            updateCart();
+        }
+
+        function removeItem(id) {
+            cart = cart.filter(i => i.id !== id);
+            updateCart();
+        }
+
+        function updateCart() {
+            localStorage.setItem('cafeCart', JSON.stringify(cart));
+
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            cartCountEl.textContent = totalItems;
+            cartTotalEl.textContent = formatPrice(totalPrice);
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `<p class="empty-msg">Seu carrinho está vazio ☕</p>`;
+                return;
+            }
+
+            cartItemsContainer.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="cart-item-details">
+                        <h4>${item.name}</h4>
+                        <span>${formatPrice(item.price * item.qty)}</span>
+                        <div class="qty-controls">
+                            <button onclick="changeQty(${item.id}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button onclick="changeQty(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                    <button class="remove-btn" onclick="removeItem(${item.id})" title="Remover">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        // 7. Abrir e Fechar Carrinho
+        function toggleCart(open) {
+            if (open) {
+                cartSidebar.classList.add('open');
+                cartOverlay.classList.add('open');
+            } else {
+                cartSidebar.classList.remove('open');
+                cartOverlay.classList.remove('open');
+            }
+        }
+
+        document.getElementById('cart-toggle').addEventListener('click', () => toggleCart(true));
+        document.getElementById('close-cart').addEventListener('click', () => toggleCart(false));
+        cartOverlay.addEventListener('click', () => toggleCart(false));
+
+        // 8. Finalizar Pedido
+        document.getElementById('checkout-btn').addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Adicione itens ao carrinho antes de finalizar!');
+                return;
+            }
+            alert('Pedido confirmado! ☕ Seu café já está sendo preparado.');
+            cart = [];
+            updateCart();
+            toggleCart(false);
+        });
+
+        // 9. Notificação Toast
+        let toastTimeout;
+        function showToast() {
+            toastEl.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 2200);
+        }
+
+        // 10. Modo Escuro e Modo Claro
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeToggleBtn.textContent = '☀️';
+            } else {
+                document.body.classList.remove('dark-mode');
+                themeToggleBtn.textContent = '🌙';
+            }
+            localStorage.setItem('cafeTheme', theme);
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.body.classList.contains('dark-mode');
+            applyTheme(isDark ? 'light' : 'dark');
+        });
+
+        // Inicialização
+        const savedTheme = localStorage.getItem('cafeTheme') || 'light';
+        applyTheme(savedTheme);
+        renderMenu();
+        updateCart();
+    </script>
+</body>
+</html>
